@@ -46,7 +46,10 @@ export const bindMockAccountPlanContext = (planId) => {
 };
 
 const persistedObjectKey = (object) =>
-  boundAccountPlanId === PLAN_ID ? object : `${object}::${boundAccountPlanId}`;
+  // Checklist ownership is Account-level, including between plans for the
+  // same Account. Other mock features retain their plan-specific storage.
+  object === 'KPH_Post_Launch_Checklist_Item__c' || boundAccountPlanId === PLAN_ID
+    ? object : `${object}::${boundAccountPlanId}`;
 
 const wrap = (obj) => {
   const out = {};
@@ -343,6 +346,15 @@ const barrierDriverStrategyMetadata = () => {
 };
 
 const objectMetadata = {
+  KPH_Post_Launch_Checklist_Item__c: () => ({
+    object: 'KPH_Post_Launch_Checklist_Item__c',
+    readable: true,
+    updateable: true,
+    fields: [
+      { name: 'KPH_Status__c', updateable: true },
+      { name: 'KPH_Comments__c', updateable: true },
+    ],
+  }),
   KPH_Medical_Barrier_Tactical_Actions__c: barrierDriverStrategyMetadata,
 };
 

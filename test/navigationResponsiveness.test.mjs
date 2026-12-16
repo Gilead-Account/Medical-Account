@@ -9,7 +9,7 @@ const overviewSource = await readFile(new URL('../src/pages/Overview/index.jsx',
 const teamMembersSource = await readFile(new URL('../src/pages/TeamMembers/index.jsx', import.meta.url), 'utf8');
 const mainCss = await readFile(new URL('../src/styles/main.css', import.meta.url), 'utf8');
 
-test('navigation contains only the six active Medical pages without placeholders', () => {
+test('navigation contains the active Medical pages including the post-launch checklist', () => {
   const pageList = appSource.match(/const PAGES = \[[\s\S]*?\];/)?.[0] || '';
 
   assert.doesNotMatch(pageList, /Cross functional Plan of Action|linked-opportunities/);
@@ -17,7 +17,7 @@ test('navigation contains only the six active Medical pages without placeholders
   assert.doesNotMatch(appSource, /<CrossFunctionalPlan/);
   assert.deepEqual(
     [...pageList.matchAll(/key: '([^']+)'/g)].map((match) => match[1]),
-    ['overview', 'barriers-drivers', 'critical-activities', 'kpi', 'stakeholders', 'team-members']
+    ['overview', 'barriers-drivers', 'critical-activities', 'kpi', 'stakeholders', 'team-members', 'post-call-execution']
   );
   assert.doesNotMatch(appSource, /implemented|Coming soon|hasn't been ported/);
   assert.doesNotMatch(sidebarSource, /linked-opportunities|page\.implemented|sidebar-help-tbd|Account Planning Playbook/);

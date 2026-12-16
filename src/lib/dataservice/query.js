@@ -128,14 +128,21 @@ const toReadableError = (context, params, err) => {
  * callers see the real reason for a failure instead of an empty array that
  * looks like "no rows".
  */
-export const runQuery = (params) => {
+export const runQuery = (params, { strict = false } = {}) => {
   const safeParams = safeQueryParams(params);
-  const key = requestKey(safeParams);
+  const baseKey = requestKey(safeParams);
+  const key = strict && baseKey ? `strict:${baseKey}` : baseKey;
   if (key && runQueryInFlight.has(key)) return runQueryInFlight.get(key);
 
   const request = ds.runQuery(safeParams).then(
     (result) => {
       if (key) runQueryInFlight.delete(key);
+      // Opt-in for editable checklist reads: a resolved error or malformed
+      // bridge response must never look like a successful empty checklist.
+      if (strict && (result?.success === false || result?.success === 'false' ||
+        result?.error || result?.errorMessage || result?.errors?.length || !Array.isArray(result?.data))) {
+        throw toReadableError('Query failed', safeParams, result);
+      }
       return (result && result.data) || [];
     },
     (err) => {

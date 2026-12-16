@@ -55,7 +55,7 @@ export default defineConfig(({ command, mode }) => {
     server: {
       port: 5173,
       open: true,
-      watch: {
+       watch: {
         usePolling: true,
         interval: 1000
         }

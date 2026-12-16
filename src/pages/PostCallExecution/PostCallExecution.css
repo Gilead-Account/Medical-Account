@@ -1,0 +1,65 @@
+.medical-checklist-page { gap: 16px; width: 100%; color: #001f3b; }
+.medical-checklist-page h1 { margin: 0; font-size: 23px; line-height: 1.35; font-weight: 700; color: #005f86; }
+.medical-checklist-notice, .medical-checklist-empty { margin: 0; padding: 16px 18px; border: 1px solid #b8ddeb; border-radius: 8px; background: white; line-height: 1.5; }
+.medical-checklist-container { min-width: 0; max-width: 100%; overflow-x: auto; border: 1px solid #b0dff1; border-radius: 12px; background: #fff; }
+.medical-checklist-table { width: 100%; min-width: 990px; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 14px; line-height: 1.4; }
+.medical-checklist-col-description { width: 25%; }
+.medical-checklist-col-accountable { width: 15%; }
+.medical-checklist-col-dueDate { width: 105px; }
+.medical-checklist-col-status { width: 168px; }
+.medical-checklist-col-comments { width: 37%; }
+.medical-checklist-table th { height: 54px; padding: 14px 16px; background: linear-gradient(#d5f0fc, #c4e7f6); border-bottom: 1px solid #9ed4e8; text-align: left; color: #00648b; font-weight: 700; }
+.medical-checklist-sort { display: inline-flex; align-items: center; justify-content: flex-start; gap: 6px; padding: 0; border: 0; color: inherit; background: transparent; text-align: left; font: inherit; cursor: pointer; min-height: 24px; }
+.medical-checklist-table td { padding: 15px 16px; vertical-align: middle; border-top: 1px solid #dfedf5; border-left: 1px solid #dfedf5; overflow-wrap: anywhere; }
+.medical-checklist-table td:first-child { border-left: 0; }
+.medical-checklist-table tbody tr:first-child td { border-top: 0; }
+.medical-checklist-table tbody tr:nth-child(even) { background: #f5f8ff; }
+.medical-checklist-description strong { font-weight: 700; }
+.medical-checklist-date { white-space: nowrap; }
+.medical-checklist-status select { appearance: none; width: 100%; min-width: 0; height: 40px; padding: 0 31px 0 14px; border: 1px solid #c6d1db; border-radius: 999px; color: #576773; background: #eef1f4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='m2 2 5 5 5-5' fill='none' stroke='%23416579' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 13px center; font: inherit; font-weight: 700; cursor: pointer; }
+.medical-checklist-status select.is-completed { background-color: #e0f3fc; color: #00658c; border-color: #a1d7ec; }
+.medical-checklist-comments textarea { display: block; box-sizing: border-box; width: 100%; min-height: 54px; padding: 9px 10px; resize: vertical; border: 1px solid #8fabbc; border-radius: 4px; background: #fff; color: #001f3b; font: inherit; line-height: 1.4; }
+.medical-checklist-comments textarea::placeholder { color: #73777b; opacity: 1; }
+.medical-checklist-table select:disabled { cursor: default; opacity: .75; }
+.medical-checklist-table textarea:disabled { background: #f8fafb; opacity: 1; color: #526a7a; }
+.medical-checklist-page :is(button, select, textarea):focus-visible { outline: 3px solid #007fa9; outline-offset: 3px; }
+.medical-checklist-feedback { font-size: 12px; color: #39717b; line-height: 1.4; }
+.medical-checklist-feedback { margin-top: 5px; }
+.medical-checklist-feedback.has-error { color: #a12e29; }
+.medical-checklist-feedback button { padding: 2px 0; border: 0; background: transparent; color: inherit; text-decoration: underline; font: inherit; font-weight: 700; cursor: pointer; }
+.medical-checklist-comment-meta { display: flex; justify-content: space-between; align-items: start; gap: 10px; }
+.medical-checklist-comment-meta small { margin-top: 5px; color: #526a7a; white-space: nowrap; }
+.medical-checklist-label { display: none; }
+@media (min-width: 1101px) and (max-width: 1280px) {
+  .medical-checklist-table { min-width: 850px; font-size: 13px; }
+  .medical-checklist-table :is(th, td) { padding: 12px 10px; }
+  .medical-checklist-col-description { width: 24%; }
+  .medical-checklist-col-accountable { width: 12%; }
+  .medical-checklist-col-status { width: 152px; }
+  .medical-checklist-col-comments { width: 34%; }
+}
+@media (max-width: 1100px) {
+  .medical-checklist-page h1 { font-size: 22px; }
+  .medical-checklist-container { overflow: visible; border: 0; border-radius: 0; background: transparent; }
+  .medical-checklist-table, .medical-checklist-table tbody { display: block; width: 100%; min-width: 0; }
+  .medical-checklist-table colgroup, .medical-checklist-table thead { display: none; }
+  .medical-checklist-table tr { display: grid; grid-template-columns: minmax(0, 1fr); margin-bottom: 16px; border: 1px solid #c1e3ef; border-left: 4px solid #0084ae; border-radius: 9px; background: white !important; overflow: hidden; }
+  .medical-checklist-table td { display: block; min-width: 0; padding: 13px 16px; border-left: 0; }
+  .medical-checklist-table tbody tr:first-child td { border-top: 1px solid #dfedf5; }
+  .medical-checklist-table tbody tr td:first-child { border-top: 0; }
+  .medical-checklist-label { display: block; margin: -13px -16px 10px; padding: 5px 16px; background: #eef8fd; color: #00648b; font-size: 12px; font-weight: 700; }
+  .medical-checklist-table { font-size: 15px; }
+  .medical-checklist-status select { width: 100%; max-width: 350px; height: 44px; font-size: 16px; }
+  .medical-checklist-comments textarea { min-height: 72px; font-size: 16px; }
+}
+@media (min-width: 601px) and (max-width: 1100px) and (orientation: landscape) {
+  .medical-checklist-table tr { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .medical-checklist-description, .medical-checklist-status, .medical-checklist-comments { grid-column: 1 / -1; }
+  .medical-checklist-table td.medical-checklist-date { border-left: 1px solid #dfedf5; }
+}
+@media (pointer: coarse) {
+  .medical-checklist-status select { min-height: 44px; font-size: 16px; }
+  .medical-checklist-comments textarea { min-height: 64px; font-size: 16px; }
+  .medical-checklist-sort { min-height: 44px; }
+  .medical-checklist-feedback button { min-height: 44px; padding: 8px; }
+}
