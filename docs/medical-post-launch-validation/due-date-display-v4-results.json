@@ -1,0 +1,39 @@
+{
+  "build": "crm-dates-20261216-display-v4",
+  "scope": "Front-end date labels use MM-DD-YYYY",
+  "examples": [
+    {
+      "input": "2027-01-11",
+      "display": "01-11-2027"
+    },
+    {
+      "input": "2027-01-15",
+      "display": "01-15-2027"
+    },
+    {
+      "input": "2027-02-03",
+      "display": "02-03-2027"
+    },
+    {
+      "input": "2027-04-04",
+      "display": "04-04-2027"
+    },
+    {
+      "input": null,
+      "display": "Not provided"
+    }
+  ],
+  "checklistChecksPassed": 42,
+  "parserIdenticalToV3": true,
+  "crmReadAndWriteCodeIdenticalToV3": true,
+  "report": {
+    "file": "Medical_Post_Launch_CRM_Report_v4.zip",
+    "generatedReport": "kite_myinsights_v2_live_20261216_164638.zip",
+    "entries": [
+      "index.html"
+    ],
+    "crc32": "passed",
+    "htmlMatchesBuild": true,
+    "sha256": "7b087860196c248beec1346209c652941d45d690858a95046b2bb5db2fc4332c"
+  }
+}

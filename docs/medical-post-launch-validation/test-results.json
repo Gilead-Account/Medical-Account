@@ -1,0 +1,51 @@
+{
+  "focused": {
+    "passed": 29,
+    "failed": 0
+  },
+  "full": {
+    "tests": 428,
+    "passed": 396,
+    "failed": 32
+  },
+  "original_f9ba1b4": {
+    "tests": 413,
+    "passed": 381,
+    "failed": 32
+  },
+  "additional_failures": [],
+  "existing_failures": [
+    "Account Insight delete confirmation also hides generic Cancel and Save actions",
+    "Healthcare Network delete uses soft delete export and confirmation UI",
+    "Healthcare Network modal exposes subheader and Kite Accountable info guidance",
+    "Home data loader fans out independent shell, page, referral, and POD reads",
+    "Home header volume values roll up referral mapping CRM count fields",
+    "Regional Dynamics modal exposes subheader info guidance",
+    "account profile query maps regional dynamics to the exact CRM fields once",
+    "backend-backed save notifications request loaded page cache refresh",
+    "both LT Focus/Sprint Account mappings use the same CRM boolean normalization",
+    "createAccountInsight maps insight text and Account Profile lookup without writing created date",
+    "createHealthcareNetwork maps Account Profile lookup and omits missing Mobile_ID_vod__c field",
+    "deleteAccountInsight soft deletes the monthly executive summary record",
+    "deleteHealthcareNetwork soft deletes the other healthcare network record",
+    "desktop soft deletes canonicalize 15-character record ids for online updateRecord",
+    "executive summary follows updated DOCX section division and skips yellow fields",
+    "executive summary modal and PDF keep comments readable without redundant open status",
+    "fetchAccount maps MM ATC Priority from Account in a separate safe query",
+    "fetchAccount still returns Account details when MM ATC Priority is blocked by FLS",
+    "fetchAccountInsights excludes soft-deleted monthly executive summary records",
+    "fetchAccountInsights resolves CreatedById through User.Name",
+    "healthcare network field list does not request missing Mobile_ID_vod__c",
+    "healthcare network table filters by Account Profile and queries account names by Account Id",
+    "major table surfaces expose sortable headers where row order is not workflow-defined",
+    "medical account plan navigation and modal titles use revised terminology",
+    "page save handlers emit success notifications after successful saves",
+    "sortable table headers keep the same compact header rhythm",
+    "test/accountProfileNavigation.test.mjs",
+    "test/stakeholderPriorityNonTargetFilter.test.mjs",
+    "test/tableRowLayoutPolish.test.mjs",
+    "toAccountProfile defaults blank DLBCL regional edits to the exact CRM field",
+    "toAccountProfile saves DLBCL regional edits back to the exact CRM field",
+    "updateAccountInsight writes editable insight and indication fields"
+  ]
+}

@@ -1,7 +1,7 @@
-import { buildIdMatchWhere, getObjectMetadata, runQuery, toCanonicalSalesforceId, unwrapAll, updateRecord } from '@/lib/dataservice/query';
+import { buildIdMatchWhere, getObjectMetadata, runQuery, toCanonicalSalesforceId, unwrap, updateRecord } from '@/lib/dataservice/query';
 import { requireCurrentAccountPlanId, resolveShellContextForPlanId } from '@/lib/dataservice/accountPlan/shared';
 import { recordIdMatches, normalizeCrmBoolean } from '@/lib/helper/utils';
-import { CHECKLIST_STATUSES, COMMENT_LIMIT, normalizeChecklistRows, sortChecklistRows } from '@/lib/postLaunchChecklist';
+import { CHECKLIST_DATE_BUILD, CHECKLIST_STATUSES, COMMENT_LIMIT, normalizeChecklistRows, sortChecklistRows } from '@/lib/postLaunchChecklist';
 
 export const CHECKLIST_OBJECT = 'KPH_Post_Launch_Checklist_Item__c';
 const FIELDS = ['Id', 'KPH_Checklist_Function__c', 'KPH_Checklist_Item__c', 'KPH_Accountable__c',
@@ -42,9 +42,8 @@ export const checklistAccess = (raw) => {
   const fields = metadata?.fields;
   const field = (name) => Array.isArray(fields)
     ? fields.find((item) => item && (item.name || item.apiName) === name) : fields?.[name];
-  // Veeva getObjectMetadata documents readable fields and their types, not
-  // edit permission flags. Missing flags must not lock an otherwise readable
-  // checklist. Honor explicit denials when supplied; CRM authorizes each save.
+  // Veeva metadata can expose readable fields without edit permission flags.
+  // Honor explicit denials; CRM authorizes every attempted record update.
   const allowed = (name) => readable !== false && objectEditable !== false &&
     permissionFlag(field(name), ['readable', 'accessible', 'isAccessible']) !== false &&
     permissionFlag(field(name), ['updateable', 'updatable', 'isUpdateable']) !== false;
@@ -56,6 +55,45 @@ const scopedWhere = (accountId) => {
   return `${buildIdMatchWhere('KPH_Account__c', accountId)} AND KPH_Checklist_Function__c = 'Medical'`;
 };
 
+const normalizeCrmChecklistRows = (records, accountId) => normalizeChecklistRows(
+  (records || []).map((record) => record && ({
+    ...unwrap(record),
+    // The generic unwrapping discards .display. Date normalization needs both
+    // parts of this field to preserve Veeva's original calendar date.
+    KPH_Due_Date__c: record.KPH_Due_Date__c,
+  })), accountId);
+
+const checklistDateNotice = (items, rawMetadata) => {
+  if (!items.length) return null;
+  const fields = metadataObject(rawMetadata)?.fields;
+  const dateField = Array.isArray(fields)
+    ? fields.find((field) => (field?.name || field?.apiName) === 'KPH_Due_Date__c')
+    : fields?.KPH_Due_Date__c;
+  if (permissionFlag(dateField, ['readable', 'accessible', 'isAccessible']) === false) {
+    return 'CRM does not allow access to the Due Date field. Contact your CRM administrator.';
+  }
+  if (items.some((item) => item.dueDateStatus === 'unavailable')) {
+    return 'CRM did not return the due date for some checklist items. Refresh or sync CRM. If this continues, ask your CRM administrator to check Due Date field access.';
+  }
+  if (items.some((item) => item.dueDateStatus === 'unrecognized')) {
+    return 'Some checklist due dates were returned in a date format the report could not read. Contact support to check the CRM response.';
+  }
+  return null;
+};
+
+const recordDateDiagnostics = (accountId, records, items) => {
+  if (typeof window === 'undefined') return;
+  const sources = new Map(records.filter(Boolean).map((record) =>
+    [identity(unwrap(record).Id), record.KPH_Due_Date__c]));
+  window.__KAM_CHECKLIST_DATE_DIAGNOSTICS__ = {
+    build: CHECKLIST_DATE_BUILD, accountId, checkedAt: new Date().toISOString(),
+    rows: items.map((item) => ({
+      recordId: item.id, rawDate: sources.get(identity(item.id)),
+      normalizedDate: item.dueDate, status: item.dueDateStatus,
+    })),
+  };
+};
+
 export const fetchMedicalChecklist = async (accountId) => {
   const where = scopedWhere(accountId);
   // Wait for writes already started before refreshing; overlay writes that
@@ -63,8 +101,10 @@ export const fetchMedicalChecklist = async (accountId) => {
   await Promise.all([...queues.values()].filter((entry) => recordIdMatches(entry.accountId, accountId))
     .map((entry) => entry.promise.catch(() => {})));
   const startedAt = revision;
-  const records = unwrapAll(await runQuery({ object: CHECKLIST_OBJECT, fields: FIELDS, where }, { strict: true }));
-  return sortChecklistRows(normalizeChecklistRows(records, accountId).map((row) => {
+  const records = await runQuery({ object: CHECKLIST_OBJECT, fields: FIELDS, where }, { strict: true });
+  const items = normalizeCrmChecklistRows(records, accountId);
+  recordDateDiagnostics(accountId, records, items);
+  return sortChecklistRows(items.map((row) => {
     const patches = changes.get(`${identity(accountId)}:${identity(row.id)}`) || {};
     const latest = Object.fromEntries(Object.entries(patches)
       .filter(([, change]) => change.revision > startedAt).map(([key, change]) => [key, change.value]));
@@ -79,7 +119,7 @@ export const loadPostCallExecution = async () => {
   const [items, metadata] = await Promise.all([fetchMedicalChecklist(accountId), getObjectMetadata(CHECKLIST_OBJECT)]);
   const access = checklistAccess(metadata);
   if (access.readable === false) throw accessError('Access to the Medical checklist was denied. Contact your CRM administrator.');
-  return { ...context, accountId, items, access };
+  return { ...context, accountId, items, access, dateNotice: checklistDateNotice(items, metadata) };
 };
 
 const editableFields = (patch) => {
@@ -125,7 +165,7 @@ export const savePostLaunchChecklistItem = (context, requestedPatch) => {
         where: `${scopedWhere(context.accountId)} AND ${buildIdMatchWhere('Id', context.id)}` }, { strict: true }),
       getObjectMetadata(CHECKLIST_OBJECT),
     ]);
-    const row = normalizeChecklistRows(unwrapAll(records), context.accountId).find((item) => recordIdMatches(item.id, context.id));
+    const row = normalizeCrmChecklistRows(records, context.accountId).find((item) => recordIdMatches(item.id, context.id));
     if (!row) throw accessError('This Medical checklist record is unavailable or access was denied. Reload the checklist or contact your CRM administrator.');
     const access = checklistAccess(metadata);
     if (('status' in patch && !access.canEditStatus) || ('comments' in patch && !access.canEditComments)) {

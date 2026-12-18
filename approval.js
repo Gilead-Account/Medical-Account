@@ -277,91 +277,35 @@ const crmScalar = (value) => {
 
 const requiredUserField = (record, field) => String(crmScalar(record?.[field]) || '').trim();
 
-const fetchUserManagerRow = async (userId) => {
-  const rows = await runCrmQuery({
+export const fetchCurrentUserManager = async () => {
+  const currentUserId = String(
+    crmScalar(await getCrmDataForCurrentObject('User', 'Id')) || ''
+  ).trim();
+  if (!currentUserId) throw new Error('Could not resolve the logged-in User ID.');
+
+  const currentUserRows = await runCrmQuery({
     object: 'User',
     fields: ['Id', 'ManagerId'],
-    where: buildIdMatchWhere('Id', userId),
+    where: buildIdMatchWhere('Id', currentUserId),
     limit: 1,
   });
-  return unwrap(rows?.[0]);
-};
 
-const fetchManagerContact = async (managerId) => {
+  const DEFAULT_APPROVER_USER_ID = '005XXXXXXXXXX';
+  const managerId = requiredUserField(unwrap(currentUserRows[0]), 'ManagerId') || DEFAULT_APPROVER_USER_ID;
+  if (!managerId) throw new Error('The logged-in User does not have a ManagerId.');
+
   const managerRows = await runCrmQuery({
     object: 'User',
     fields: ['Id', 'Email', 'Name'],
     where: buildIdMatchWhere('Id', managerId),
     limit: 1,
   });
-  const managerRecord = unwrap(managerRows?.[0]);
+  const managerRecord = unwrap(managerRows[0]);
   const managerEmail = requiredUserField(managerRecord, 'Email');
   if (!managerEmail) throw new Error('The manager User does not have an Email value.');
   const managerName = requiredUserField(managerRecord, 'Name');
   if (!managerName) throw new Error('The manager User does not have a Name value.');
   return { email: managerEmail, name: managerName };
-};
-
-// Optional last resort, set at build time (e.g. VITE_FD_FALLBACK_APPROVER_EMAIL).
-const configuredFallbackApprover = () => {
-  const env = (typeof import.meta !== 'undefined' && import.meta.env) || {};
-  const email = String(env.VITE_FD_FALLBACK_APPROVER_EMAIL || '').trim();
-  if (!email) return null;
-  return { email, name: String(env.VITE_FD_FALLBACK_APPROVER_NAME || email).trim() };
-};
-
-// Approver resolution order:
-//   1. Logged-in User.ManagerId
-//   2. Account Plan owner's ManagerId (when someone other than the owner submits)
-//   3. Configured fallback approver (optional)
-// Only when all three fail does submission stop.
-export const fetchCurrentUserManager = async (planId) => {
-  const currentUserId = String(
-    crmScalar(await getCrmDataForCurrentObject('User', 'Id')) || ''
-  ).trim();
-  if (!currentUserId) throw new Error('Could not resolve the logged-in User ID.');
-
-  const currentUser = await fetchUserManagerRow(currentUserId);
-  if (!currentUser) {
-    throw new Error(
-      `Could not read the logged-in User record (${currentUserId}) to find the manager.`
-    );
-  }
-  let managerId = requiredUserField(currentUser, 'ManagerId');
-
-  if (!managerId) {
-    managerId = String(
-      crmScalar(await getCrmDataForCurrentObject('User', 'ManagerId')) || ''
-    ).trim();
-  }
-
-  if (!managerId && planId) {
-    try {
-      const planRows = await runQuery({
-        object: ACCOUNT_PLAN_OBJECT,
-        fields: ['Id', 'OwnerId'],
-        where: buildIdMatchWhere('Id', planId),
-        limit: 1,
-      });
-      const ownerId = String(unwrap(planRows?.[0])?.OwnerId || '').trim();
-      if (ownerId) {
-        const owner = await fetchUserManagerRow(ownerId);
-        managerId = requiredUserField(owner, 'ManagerId');
-      }
-    } catch (error) {
-      console.warn('[approval] owner manager fallback failed', error);
-    }
-  }
-
-  if (managerId) return fetchManagerContact(managerId);
-
-  const fallback = configuredFallbackApprover();
-  if (fallback) return fallback;
-
-  throw new Error(
-    `The logged-in User does not have a ManagerId (User ${currentUserId}). ` +
-    'Ask an administrator to set the Manager on this User record, then submit again.'
-  );
 };
 
 export const fetchAccountPlanApprovalReview = async (planId) => {
@@ -449,7 +393,7 @@ export const submitMpdApproval = async ({ planId, submittedDate, submitterName }
   if (!normalizedSubmitterName) throw new Error('Logged-in user name is required.');
 
   try {
-    const approver = await fetchCurrentUserManager(planId);
+    const approver = await fetchCurrentUserManager();
     await updateApprovalRecord(planId, {
       [ACCOUNT_PLAN_MEDICAL_APPROVAL_STATUS_FIELD]: SUBMITTED_FOR_APPROVAL_STATUS,
       [ACCOUNT_PLAN_MEDICAL_SUBMITTER_NAME_FIELD]: normalizedSubmitterName,

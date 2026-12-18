@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'reac
 import TableSortButton from '@/components/TableSortButton';
 import { nextTableSort } from '@/lib/helper/tableSort';
 import { recordIdMatches } from '@/lib/helper/utils';
-import { CHECKLIST_STATUSES, COMMENT_LIMIT, checklistDateLabel, createChecklistEditor, sortChecklistRows } from '@/lib/postLaunchChecklist';
+import { CHECKLIST_DATE_BUILD, CHECKLIST_STATUSES, COMMENT_LIMIT, checklistDateLabel, createChecklistEditor, sortChecklistRows } from '@/lib/postLaunchChecklist';
 import { savePostLaunchChecklistItem } from '@/lib/dataservice/accountPlan/postCallExecution';
 import './PostCallExecution.css';
 
@@ -56,8 +56,9 @@ export default function PostCallExecution({ data, sessions, onItemSaved }) {
   }, [session, data.accountId, data.planId, onItemSaved]);
 
   return (
-    <section className="page medical-checklist-page" aria-labelledby="medical-checklist-title">
+    <section className="page medical-checklist-page" aria-labelledby="medical-checklist-title" data-checklist-build={CHECKLIST_DATE_BUILD}>
       <h1 id="medical-checklist-title">Medical Post Launch Checklist</h1>
+      {data.dateNotice && <p className="medical-checklist-notice" role="status">{data.dateNotice}</p>}
       {readOnly && <p className="medical-checklist-notice" role="status">
         Read-only. CRM permissions do not allow editing this checklist. Contact your CRM administrator to request access.
       </p>}

@@ -1,0 +1,71 @@
+{
+  "result": "passed",
+  "layouts": [
+    {
+      "name": "desktop",
+      "viewport": 1440,
+      "documentWidth": 1440,
+      "header": "table-header-group",
+      "columns": "none",
+      "commentWidth": 398.03125,
+      "selectWidth": 135,
+      "containerScroll": false
+    },
+    {
+      "name": "tablet-wide",
+      "viewport": 1194,
+      "documentWidth": 1194,
+      "header": "table-header-group",
+      "columns": "none",
+      "commentWidth": 307.8125,
+      "selectWidth": 150.578125,
+      "containerScroll": false
+    },
+    {
+      "name": "tablet-landscape",
+      "viewport": 1024,
+      "documentWidth": 1024,
+      "header": "none",
+      "columns": "408.891px 408.906px",
+      "commentWidth": 785.796875,
+      "selectWidth": 350,
+      "containerScroll": false
+    },
+    {
+      "name": "tablet-portrait",
+      "viewport": 820,
+      "documentWidth": 820,
+      "header": "none",
+      "columns": "615px",
+      "commentWidth": 583,
+      "selectWidth": 350,
+      "containerScroll": false
+    },
+    {
+      "name": "mobile",
+      "viewport": 390,
+      "documentWidth": 390,
+      "header": "none",
+      "columns": "353px",
+      "commentWidth": 321,
+      "selectWidth": 321,
+      "containerScroll": false
+    }
+  ],
+  "pageErrors": [],
+  "checks": [
+    "reference rows",
+    "two statuses",
+    "no function selector",
+    "responsive layouts",
+    "rapid blur/status writes",
+    "unchanged no write",
+    "status rollback and retry",
+    "retained comment draft",
+    "navigate back",
+    "255 character save",
+    "reload persistence",
+    "clearing comments",
+    "sorting"
+  ]
+}

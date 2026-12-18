@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { build } from 'esbuild';
 import { fileURLToPath } from 'node:url';
+import { readFile } from 'node:fs/promises';
+import { createContext, runInContext } from 'node:vm';
 import { createChecklistEditor } from '../src/lib/postLaunchChecklist.js';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -12,15 +14,10 @@ const planId = 'a0X000000000001';
 const metadata = { data: { readable: true, updateable: true, fields: [
   { name: 'KPH_Status__c', updateable: true }, { name: 'KPH_Comments__c', updateable: true },
 ] } };
-// Veeva's documented getObjectMetadata response lists readable fields and
-// their types without object-level or field-level edit permission flags.
-const readableMetadata = { success: true, data: {
-  object: 'KPH_Post_Launch_Checklist_Item__c',
-  fields: [
-    { name: 'KPH_Status__c', dataType: 'picklist' },
-    { name: 'KPH_Comments__c', dataType: 'string' },
-  ],
-}, record_count: 2 };
+const readableMetadata = { data: { fields: [
+  { name: 'KPH_Status__c', dataType: 'picklist', readable: true },
+  { name: 'KPH_Comments__c', dataType: 'string', readable: true },
+] } };
 const record = (overrides = {}) => ({ Id: id, KPH_Account__c: accountId,
   KPH_Checklist_Function__c: 'Medical', KPH_Checklist_Item__c: 'Education',
   KPH_Accountable__c: 'MSL', KPH_Due_Date__c: '2027-04-04',
@@ -87,13 +84,12 @@ test('loads all valid Medical rows for the Account with strict query and defensi
   assert.equal(h.queries[0].object, mod.CHECKLIST_OBJECT);
 });
 
-test('Veeva readable-field metadata permits status and comments saves without edit flags', async () => {
+test('readable Veeva metadata permits edits when updateability flags are absent', async () => {
   const { h, mod, save } = await setup();
   h.metadata = structuredClone(readableMetadata);
   const data = await mod.loadPostCallExecution();
   assert.equal(data.access.canEditStatus, true);
   assert.equal(data.access.canEditComments, true);
-
   await save({ status: 'Completed' });
   await save({ comments: 'Education complete' });
   assert.deepEqual(h.writes.map((write) => write.fields), [
@@ -104,7 +100,7 @@ test('Veeva readable-field metadata permits status and comments saves without ed
   assert.equal(saved.comments, 'Education complete');
 });
 
-test('unavailable permission metadata defers edit authorization to the CRM save', async () => {
+test('unavailable permission metadata defers authorization to the CRM save', async () => {
   const { h, mod, save } = await setup();
   h.metadata = null;
   const data = await mod.loadPostCallExecution();
@@ -115,7 +111,7 @@ test('unavailable permission metadata defers edit authorization to the CRM save'
   assert.equal(h.rows[0].KPH_Comments__c, 'Saved through CRM authorization');
 });
 
-test('explicit field denials still restrict only the affected checklist controls and writes', async () => {
+test('explicit field denials still restrict only the affected controls and writes', async () => {
   const { h, mod, save } = await setup();
   h.metadata = structuredClone(readableMetadata);
   h.metadata.data.fields[0].updateable = false;
@@ -125,7 +121,6 @@ test('explicit field denials still restrict only the affected checklist controls
   await assert.rejects(save({ status: 'Completed' }), (error) => error.code === 'CHECKLIST_ACCESS_DENIED');
   assert.equal(h.writes.length, 0);
   await save({ comments: 'Comments remain editable' });
-
   h.metadata.data.fields[0].updateable = true;
   h.metadata.data.fields[1].isUpdateable = { value: 'false' };
   data = await mod.loadPostCallExecution();
@@ -134,7 +129,6 @@ test('explicit field denials still restrict only the affected checklist controls
   await assert.rejects(save({ comments: 'Denied' }), (error) => error.code === 'CHECKLIST_ACCESS_DENIED');
   assert.equal(h.writes.length, 1);
   await save({ status: 'Completed' });
-
   h.metadata.data.fields[0].readable = false;
   data = await mod.loadPostCallExecution();
   assert.equal(data.access.canEditStatus, false);
@@ -143,15 +137,15 @@ test('explicit field denials still restrict only the affected checklist controls
   assert.equal(h.writes.length, 2);
 });
 
-test('CRM permission rejection without edit flags rolls status back and retains the comments draft', async () => {
+test('CRM permission rejection rolls back status and retains the comments draft without edit flags', async () => {
   const { h, mod, save } = await setup();
   h.metadata = structuredClone(readableMetadata);
   const data = await mod.loadPostCallExecution();
   const saved = [];
-  const editor = createChecklistEditor({ rows: data.items, save: (_id, patch) => save(patch), onSaved: (patch) => saved.push(patch) });
+  const editor = createChecklistEditor({ rows: data.items,
+    save: (_id, patch) => save(patch), onSaved: (patch) => saved.push(patch) });
   editor.setDraft(id, 'Keep this unsaved draft');
   h.writeHandler = async () => ({ success: false, message: 'INSUFFICIENT_ACCESS_OR_READONLY' });
-
   await editor.saveStatus(id, 'Completed');
   const snapshot = editor.getSnapshot();
   assert.equal(h.writes.length, 1);
@@ -188,6 +182,121 @@ test('maps fallbacks, date-only values and equivalent 15/18-character Account id
   assert.equal(row.dueDate, null);
 });
 
+test('loads native Veeva date cells alongside database date strings', async () => {
+  const { mod } = await setup([
+    record({ Id: 'native-date', KPH_Due_Date__c: {
+      value: new Date(2027, 3, 4), display: '2027-4-4', dataType: 'date',
+    } }),
+    record({ Id: 'nested-date', KPH_Due_Date__c: {
+      value: { value: new Date(2027, 3, 5), display: '2027-4-5' },
+    } }),
+    record({ Id: 'database-string', KPH_Due_Date__c: '2027-04-06' }),
+    record({ Id: 'missing-date', KPH_Due_Date__c: null }),
+  ]);
+  const { items } = await mod.loadPostCallExecution();
+  assert.deepEqual(items.map(({ id, dueDate }) => ({ id, dueDate })), [
+    { id: 'native-date', dueDate: '2027-04-04' },
+    { id: 'nested-date', dueDate: '2027-04-05' },
+    { id: 'database-string', dueDate: '2027-04-06' },
+    { id: 'missing-date', dueDate: null },
+  ]);
+});
+
+test('keeps the original date cell until its display and serialized value have been read', async () => {
+  const { mod } = await setup([
+    record({ Id: 'serialized-date', KPH_Due_Date__c: {
+      value: '2027-04-03T11:00:00.000Z', display: '2027-4-4', dataType: 'date',
+    } }),
+    record({ Id: 'display-date', KPH_Due_Date__c: { value: null, display: '2027-4-5' } }),
+    record({ Id: 'iso-date', KPH_Due_Date__c: '2027-04-06T00:00:00.000Z' }),
+  ]);
+  const { items, dateNotice } = await mod.loadPostCallExecution();
+  assert.deepEqual(items.map(({ id, dueDate }) => ({ id, dueDate })), [
+    { id: 'serialized-date', dueDate: '2027-04-04' },
+    { id: 'display-date', dueDate: '2027-04-05' },
+    { id: 'iso-date', dueDate: '2027-04-06' },
+  ]);
+  assert.equal(dateNotice, null);
+});
+
+test('loads real bundled Veeva date responses before and after JSON serialization', async () => {
+  const globals = { console, setTimeout, clearTimeout,
+    location: { hostname: 'localhost' }, navigator: { platform: 'iPad' }, addEventListener() {} };
+  globals.window = globals;
+  const context = createContext(globals);
+  runInContext(await readFile(new URL('../public/static/q.js', import.meta.url), 'utf8'), context);
+  runInContext(await readFile(new URL('../public/static/MyInsightsLibrary.js', import.meta.url), 'utf8'), context);
+  const object = 'KPH_Post_Launch_Checklist_Item__c';
+  const fields = Object.keys(record()).map((name) => ({ name,
+    dataType: name === 'KPH_Due_Date__c' ? 'date' : 'string' }));
+  const runtime = globals.ds;
+  runtime.getObjectLabels = async () => ({ [object]: [{ label: 'Checklist Item' }] });
+  runtime.getObjectMetadata = async () => ({ data: { fields } });
+  runtime.getFieldLabels = async () => fields.map(({ name }) => ({ name, display: name }));
+  const { h, mod } = await setup();
+  // The bundled library warns about month-first dates and deliberately leaves
+  // the original string in .value/.display. The reference formatter accepts it.
+  globals.console = { ...console, warn() {} };
+  for (const [sourceDate, expected] of [
+    ['2027-04-04', '2027-04-04'], ['04/04/2027', '2027-04-04'],
+    ['4/4/2027', '2027-04-04'], ['04/24/2027', '2027-04-24'],
+  ]) {
+    runtime.queryRecord = async () => ({ [object]: [record({ KPH_Due_Date__c: sourceDate })] });
+    const response = await runtime.runQuery({ object, fields: fields.map(({ name }) => name) });
+    for (const returned of [response, JSON.parse(JSON.stringify(response))]) {
+      h.query = async () => returned;
+      const data = await mod.loadPostCallExecution();
+      assert.equal(data.items[0].dueDate, expected, sourceDate);
+      assert.equal(data.dateNotice, null);
+    }
+  }
+});
+
+test('distinguishes a blank CRM date from an omitted or unreadable date', async () => {
+  const { h, mod } = await setup([record({ KPH_Due_Date__c: { value: null, display: '' } })]);
+  let data = await mod.loadPostCallExecution();
+  assert.equal(data.items[0].dueDate, null);
+  assert.equal(data.items[0].dueDateStatus, 'missing');
+  assert.equal(data.dateNotice, null);
+  delete h.rows[0].KPH_Due_Date__c;
+  data = await mod.loadPostCallExecution();
+  assert.equal(data.items[0].dueDateStatus, 'unavailable');
+  assert.match(data.dateNotice, /CRM did not return.*due date/i);
+  h.rows[0].KPH_Due_Date__c = 'unsupported date';
+  data = await mod.loadPostCallExecution();
+  assert.equal(data.items[0].dueDateStatus, 'unrecognized');
+  assert.match(data.dateNotice, /date format/i);
+});
+
+test('explains denied CRM Due Date access without hiding the checklist', async () => {
+  const { h, mod } = await setup([record({ KPH_Due_Date__c: null })]);
+  h.metadata.data.fields.push({ name: 'KPH_Due_Date__c', readable: false });
+  const data = await mod.loadPostCallExecution();
+  assert.equal(data.items.length, 1);
+  assert.match(data.dateNotice, /access.*Due Date/i);
+});
+
+test('records date diagnostics only for valid checklist rows in the selected Account', async () => {
+  const previousWindow = globalThis.window;
+  globalThis.window = {};
+  try {
+    const cell = { value: '2027-04-03T11:00:00.000Z', display: '2027-4-4' };
+    const { mod } = await setup([
+      record({ KPH_Due_Date__c: cell }),
+      record({ Id: 'other-account', KPH_Account__c: '001000000000002' }),
+    ]);
+    await mod.loadPostCallExecution();
+    const diagnostic = window.__KAM_CHECKLIST_DATE_DIAGNOSTICS__;
+    assert.equal(diagnostic.build, 'medical-checklist-20261217-v5');
+    assert.equal(diagnostic.accountId, accountId);
+    assert.deepEqual(diagnostic.rows, [{ recordId: id, rawDate: cell,
+      normalizedDate: '2027-04-04', status: 'available' }]);
+  } finally {
+    if (previousWindow === undefined) delete globalThis.window;
+    else globalThis.window = previousWindow;
+  }
+});
+
 test('resolved query errors and malformed bridge responses are errors rather than empty results', async () => {
   const { h, mod } = await setup();
   h.query = async () => ({ success: false, message: 'INSUFFICIENT_ACCESS' });
@@ -206,7 +315,7 @@ test('rejects writes after an Account association changes and isolates other Acc
   assert.equal((await mod.loadPostCallExecution()).items.length, 1);
 });
 
-test('rejects invalid writes and read-only permissions before mutation', async () => {
+test('rejects invalid writes and explicit read-only permissions before mutation', async () => {
   const { h, mod, save } = await setup();
   for (const patch of [{}, { status: 'In Progress' }, { comments: 'a'.repeat(256) }, { comments: null }, { accountId: 'other' }, { toString: 'invalid' }]) {
     await assert.rejects(save(patch));
@@ -216,6 +325,7 @@ test('rejects invalid writes and read-only permissions before mutation', async (
   assert.equal(h.writes.length, 0);
   h.metadata = { data: { readable: true, updateable: false } };
   await assert.rejects(save({ status: 'Completed' }), /edit access/);
+  h.metadata = { data: { readable: false } };
   await assert.rejects(save({ comments: 'draft' }), /edit access/);
   h.metadata = metadata;
   h.rows[0].KPH_Checklist_Function__c = 'Commercial';

@@ -20,7 +20,7 @@ Strategy summary for DLBCL and MM.
 
 Select **Medical Post Launch Checklist** in the sidebar to review and update
 the Account's Medical checklist. Local preview includes the five reference
-tasks with 04/04/2027 due dates; production reads the Account's CRM records.
+tasks with 04-04-2027 displayed due dates; production reads the Account's CRM records.
 Comments save on blur (255 characters maximum), and status changes save
 immediately. Local mock updates persist in browser storage.
 

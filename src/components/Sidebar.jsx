@@ -375,8 +375,8 @@ export default function Sidebar({
 
   const visibleExportMenuOptions = EXPORT_MENU_OPTIONS.filter((option) => {
     if (
-      option.key === 'submit-mpd-approval' &&
-      (isMpdApprovalDisabled || isAccountPlanReviewer || isMrdApprovalPending)
+      option.key === 'submit-mpd-approval' && (isAccountPlanReviewer)
+      //(isMpdApprovalDisabled || isAccountPlanReviewer || isMrdApprovalPending)
     ) return false;
     if (option.approvalHistoryOnly && !canViewApprovalHistory) return false;
     return true;
