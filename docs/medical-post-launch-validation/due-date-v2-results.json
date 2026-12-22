@@ -1,0 +1,47 @@
+{
+  "build": "crm-dates-20261216-v2",
+  "report": "/Users/am46769/Desktop/Medical_Post_Launch copy/dist/kite_myinsights_v2_live_20261216_163048.zip",
+  "tests": {
+    "checklistPassed": 40,
+    "checklistFailed": 0,
+    "positiveTimezoneDateChecksPassed": 8
+  },
+  "package": {
+    "entries": [
+      "index.html"
+    ],
+    "crc32": "passed",
+    "htmlMatchesBuild": true,
+    "compiledDateCasesPassed": 9,
+    "embeddedVeevaScripts": 2,
+    "mockFixtureData": "absent",
+    "sha256": "c5cfd57bc4272757c232ae53c6f8c97d29e272854b45d613bcf609d3bf4ae934"
+  },
+  "modifiedSource": [
+    {
+      "file": "src/lib/postLaunchChecklist.js",
+      "sha256": "b9bdedbc3fb55c3ff164dff315409aeab44eea34a44348b743ba401b78a75234"
+    },
+    {
+      "file": "src/lib/dataservice/accountPlan/postCallExecution.js",
+      "sha256": "1b091112028a8366b7325e1ca4b7f6e10f374f8ac1b544cafb8c76cae89b4d44"
+    },
+    {
+      "file": "src/pages/PostCallExecution/index.jsx",
+      "sha256": "c6c19b4d53189169ea4717c3b0aeedbca4b0a6d22938495a1d6a87235bfdcd0d"
+    },
+    {
+      "file": "test/postCallExecutionTab.test.mjs",
+      "sha256": "c8ed270db610a4d7a9e51eaa3da9e2a5bfdbde3dfc5fcd7e1c22605db6db4f2e"
+    },
+    {
+      "file": "test/postCallExecutionReachKpi.test.mjs",
+      "sha256": "938ebfc957db88aa11bcfabe66f753af37ff460ff72ad9825f2c3c1a4e84c40b"
+    },
+    {
+      "file": "docs/medical-post-launch-checklist.md",
+      "sha256": "037d89ed82f5ec6f8ecf2fbcf358274180630876a511f7164c774b993dd1afcd"
+    }
+  ],
+  "liveCrmRetest": "pending"
+}

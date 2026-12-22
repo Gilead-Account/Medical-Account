@@ -20,6 +20,6 @@ export const isApprovedStatus = (value) =>
 export const isAccountPlanApprovalPending = (plan) => {
   const { approvalStatus, isSubmitted } = plan || {};
   return isSubmittedForApprovalStatus(approvalStatus) ||
-    isUnderReviewStatus(approvalStatus) ||
-    (Boolean(isSubmitted) && !isApprovedStatus(approvalStatus));
+    isUnderReviewStatus(approvalStatus) 
+    //|| (Boolean(isSubmitted) && !isApprovedStatus(approvalStatus));
 };

@@ -18,6 +18,16 @@ directly into the seeded **FY26 Medical Account Plan - Northstar ATC**. It
 includes medical Barriers, Opportunities, Medical Tactics, and a Home Medical
 Strategy summary for DLBCL and MM.
 
+Select **Medical Post Launch Checklist** in the sidebar to review and update
+the Account's Medical checklist. Local preview includes the five reference
+tasks with 04-04-2027 displayed due dates; production reads the Account's CRM records.
+Comments save on blur (255 characters maximum), and status changes save
+immediately. Local mock updates persist in browser storage.
+
+Run `npm run test:checklist` for the focused checklist regression suite. See
+[implementation and validation notes](docs/medical-post-launch-checklist.md)
+for screenshots, permission behavior, and remaining CRM/device validation.
+
 The training package uses CRM only to read the selected Account Plan, its
 parent Account, and signed-in user context. All Medical feature data remains
 mocked and all training writes remain local.

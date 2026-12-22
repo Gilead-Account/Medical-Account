@@ -1,0 +1,26 @@
+{
+  "build": "medical-checklist-20261217-v5",
+  "checklistChecksPassed": 46,
+  "permissions": {
+    "allowedClauseMatchesEarlierUserSource": true,
+    "missingFlags": "CRM authorizes attempted saves",
+    "explicitDenials": "honored",
+    "rejectedSaves": "status rollback and draft retention verified"
+  },
+  "dates": {
+    "handlingIdenticalToV4": true,
+    "display": "MM-DD-YYYY"
+  },
+  "report": {
+    "file": "Medical_Post_Launch_CRM_Report_v5.zip",
+    "generatedReport": "kite_myinsights_v2_live_20261217_125133.zip",
+    "entries": [
+      "index.html"
+    ],
+    "crc32": "passed",
+    "htmlMatchesBuild": true,
+    "oldBannerAbsent": true,
+    "sha256": "ebd87960d560893a4fdadd55cbd620ccbc5c17fba5fa83b05e5788f37fecada2"
+  },
+  "liveCrmRetest": "pending"
+}

@@ -1,0 +1,60 @@
+{
+  "build": "crm-dates-20261216-reference-v3",
+  "comparison": {
+    "archive": "Account_plan_SOURCE_Code.zip",
+    "bridgeIdentical": true,
+    "cellUnwrapIdentical": true,
+    "dateFormatterIdentical": true,
+    "monthFirstParity": [
+      {
+        "input": "04/04/2027",
+        "reference": "04/04/2027",
+        "medical": "04/04/2027"
+      },
+      {
+        "input": "4/4/2027",
+        "reference": "04/04/2027",
+        "medical": "04/04/2027"
+      },
+      {
+        "input": "04/24/2027",
+        "reference": "04/24/2027",
+        "medical": "04/24/2027"
+      },
+      {
+        "input": "12/31/2027",
+        "reference": "12/31/2027",
+        "medical": "12/31/2027"
+      },
+      {
+        "input": "02/29/2028",
+        "reference": "02/29/2028",
+        "medical": "02/29/2028"
+      }
+    ]
+  },
+  "tests": {
+    "checklist": {
+      "passed": 42,
+      "failed": 0
+    },
+    "dateRegressions": {
+      "America/Jamaica": 9,
+      "Pacific/Auckland": 9
+    }
+  },
+  "report": {
+    "file": "Medical_Post_Launch_CRM_Report_v3.zip",
+    "generatedReport": "kite_myinsights_v2_live_20261216_163556.zip",
+    "entries": [
+      "index.html"
+    ],
+    "crc32": "passed",
+    "htmlMatchesBuild": true,
+    "compiledDateCasesPassed": 17,
+    "embeddedVeevaScripts": 2,
+    "mockData": "absent",
+    "sha256": "114482e7ca7ebb2edc6bbe93ac143b97642206d89df258302d94aea4df1c73e2"
+  },
+  "liveCrmRetest": "pending"
+}

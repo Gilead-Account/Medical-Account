@@ -19,6 +19,22 @@ const wrap = (obj) => {
 };
 
 export const fixtures = {
+  KPH_Post_Launch_Checklist_Item__c: [
+    'Additional education provided post-activation',
+    'Assess site confidence in clinical and AE management after activation',
+    'Confirm site review of PI and address additional questions',
+    'Determine expected timeframe for first Anito-cel administration in the first 30, 60, 90 days after approval',
+    'Offer First Patient Experience',
+  ].map((description, index) => wrap({
+    Id: `medical-checklist-${index + 1}`,
+    KPH_Checklist_Function__c: 'Medical',
+    KPH_Checklist_Item__c: description,
+    KPH_Accountable__c: 'MSL',
+    KPH_Due_Date__c: '2027-04-04',
+    KPH_Status__c: 'Not Started',
+    KPH_Comments__c: '',
+    KPH_Account__c: ACCOUNT_ID,
+  })),
   RecordType: [
     wrap({ Id: '012VE000007fGxdYAE', DeveloperName: 'Barrier', Name: 'Barrier', SobjectType: 'KPH_Medical_Barrier_Tactical_Actions__c', IsActive: true }),
     wrap({ Id: '012VE000007fGzFYAU', DeveloperName: 'Opportunity', Name: 'Opportunity', SobjectType: 'KPH_Medical_Barrier_Tactical_Actions__c', IsActive: true }),

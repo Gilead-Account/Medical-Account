@@ -1,0 +1,38 @@
+{
+  "labels": [
+    "Home",
+    "Barriers & Opportunities",
+    "Medical Tactics",
+    "Medical Account Profile",
+    "Stakeholders",
+    "Team Members",
+    "Medical Post Launch Checklist"
+  ],
+  "captures": [
+    {
+      "viewport": "1440x1000",
+      "checklistAfter": "Team Members",
+      "result": "passed"
+    },
+    {
+      "viewport": "1194x834",
+      "checklistAfter": "Team Members",
+      "result": "passed"
+    },
+    {
+      "viewport": "1024x768",
+      "checklistAfter": "Team Members",
+      "result": "passed"
+    },
+    {
+      "viewport": "820x1180",
+      "checklistAfter": "Team Members",
+      "result": "passed"
+    },
+    {
+      "viewport": "390x844",
+      "checklistAfter": "Team Members",
+      "result": "passed"
+    }
+  ]
+}

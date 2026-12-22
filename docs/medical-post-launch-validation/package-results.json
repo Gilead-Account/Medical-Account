@@ -1,0 +1,15 @@
+{
+  "package_checks": "passed",
+  "packages": [
+    {
+      "file": "dist/kite_myinsights_v2_live_2026-11-18.zip",
+      "bytes": 6703199,
+      "sha256": "a6bd0542c4028e1c3fd4faeefdbaf3136685a3228d8f274fd489dc68125c8b71"
+    },
+    {
+      "file": "dist/kite_myinsights_v2_live_20261118_040526.zip",
+      "bytes": 6703199,
+      "sha256": "a6bd0542c4028e1c3fd4faeefdbaf3136685a3228d8f274fd489dc68125c8b71"
+    }
+  ]
+}

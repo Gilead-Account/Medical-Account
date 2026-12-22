@@ -1,0 +1,32 @@
+[
+  {
+    "scenario": "read-only",
+    "result": "passed"
+  },
+  {
+    "scenario": "empty",
+    "result": "passed"
+  },
+  {
+    "scenario": "access-denied",
+    "result": "passed"
+  },
+  {
+    "scenario": "query-error",
+    "result": "passed"
+  },
+  {
+    "scenario": "missing-account",
+    "result": "passed"
+  },
+  {
+    "scenario": "coarse-touch",
+    "result": "passed",
+    "dimensions": {
+      "coarse": true,
+      "select": 44,
+      "font": "16px",
+      "comments": 65
+    }
+  }
+]

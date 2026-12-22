@@ -87,6 +87,7 @@ function NavIcon({ pageKey }) {
           <path d="M13 15l3 3 3-3" />
         </svg>
       );
+    case 'post-call-execution':
     case 'critical-activities':
       return (
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -374,8 +375,8 @@ export default function Sidebar({
 
   const visibleExportMenuOptions = EXPORT_MENU_OPTIONS.filter((option) => {
     if (
-      option.key === 'submit-mpd-approval' &&
-      (isMpdApprovalDisabled || isAccountPlanReviewer || isMrdApprovalPending)
+      option.key === 'submit-mpd-approval' && (isAccountPlanReviewer)
+      //(isMpdApprovalDisabled || isAccountPlanReviewer || isMrdApprovalPending)
     ) return false;
     if (option.approvalHistoryOnly && !canViewApprovalHistory) return false;
     return true;

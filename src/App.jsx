@@ -12,6 +12,9 @@ import TeamMembers from '@/pages/TeamMembers';
 import CriticalActivities from '@/pages/CriticalActivities';
 import BarriersDrivers from '@/pages/BarriersDrivers';
 import AccountProfile from '@/pages/AccountProfile';
+import PostCallExecution from '@/pages/PostCallExecution';
+import { loadPostCallExecution } from '@/lib/dataservice/accountPlan/postCallExecution';
+import { recordIdMatches } from '@/lib/helper/utils';
 import {
   isLocalPreview,
   isMockRuntime,
@@ -63,6 +66,7 @@ const PAGES = [
   { key: 'kpi', label: 'Medical Account Profile', shortLabel: 'MP', loader: loadAccountProfile },
   { key: 'stakeholders', label: 'Stakeholders', shortLabel: 'SH', loader: loadStakeholders },
   { key: 'team-members', label: 'Team Members', shortLabel: 'TM', loader: loadTeamMembers },
+  { key: 'post-call-execution', label: 'Medical Post Launch Checklist', shortLabel: 'PL', loader: loadPostCallExecution },
 ];
 
 const PAGE_BY_KEY = Object.fromEntries(PAGES.map((p) => [p.key, p]));
@@ -228,6 +232,27 @@ export default function App() {
   const pdfPrepareRequestRef = useRef(0);
   const executiveSummaryRequestRef = useRef(0);
   const appNoticeTimerRef = useRef(null);
+  const checklistSessionsRef = useRef(new Map());
+
+  useEffect(() => {
+    const preserveChecklistDrafts = (event) => {
+      if (![...checklistSessionsRef.current.values()].some((editor) => editor.hasUnsavedWork())) return;
+      event.preventDefault();
+      event.returnValue = '';
+    };
+    window.addEventListener('beforeunload', preserveChecklistDrafts);
+    return () => window.removeEventListener('beforeunload', preserveChecklistDrafts);
+  }, []);
+
+  const syncChecklistItem = (accountId, patch) => {
+    setPageData((current) => {
+      const page = current['post-call-execution'];
+      if (!recordIdMatches(page?.accountId, accountId)) return current;
+      return { ...current, 'post-call-execution': { ...page,
+        items: page.items.map((row) => recordIdMatches(row.id, patch.id) ? { ...row, ...patch } : row),
+      } };
+    });
+  };
 
   const activePage = PAGE_BY_KEY[activeKey];
   const activeDataKey = pageDataKey(activeKey);
@@ -1315,7 +1340,7 @@ export default function App() {
         )}
 
         {activeStatus === 'error' && !isMissingAccountPlanContextError(activeError) && (
-          <div className="status-banner danger">
+          <div className="status-banner danger" role="alert">
             <strong>Failed to load page.</strong>{' '}
             {activeError && activeError.message}{' '}
             <button type="button" disabled={!!pageRefreshing[activeDataKey]}
@@ -1378,6 +1403,17 @@ export default function App() {
               onActivityChange={syncCriticalActivityAcrossCaches}
               onNotify={showAppNotice}
             />
+          )}
+
+          {pageStatus['post-call-execution'] === 'ready' && pageData['post-call-execution'] && (
+            <div hidden={activeKey !== 'post-call-execution'}>
+              <PostCallExecution
+                key={pageData['post-call-execution'].accountId}
+                data={pageData['post-call-execution']}
+                sessions={checklistSessionsRef.current}
+                onItemSaved={syncChecklistItem}
+              />
+            </div>
           )}
 
         </main>

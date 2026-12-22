@@ -10,6 +10,7 @@
     "build:live": "vite build --mode production && node scripts/postbuild.mjs live",
     "build:training": "vite build --mode training && node scripts/postbuild.mjs training",
     "preview": "vite preview",
+    "test:checklist": "node --test test/postCallExecutionTab.test.mjs test/postCallExecutionReachKpi.test.mjs test/navigationResponsiveness.test.mjs test/queryInFlightCoalescing.test.mjs",
     "verify:training-data": "node scripts/verify-training-data.mjs"
   },
   "dependencies": {
